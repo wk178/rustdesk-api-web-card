@@ -13,12 +13,8 @@
         </div>
 
         <el-main class="app-main">
-          <router-view v-slot="{ Component }">
-            <transition mode="out-in" name="el-fade-in-linear">
-              <keep-alive :include="cachedTags">
-                <component :is="Component"/>
-              </keep-alive>
-            </transition>
+          <router-view v-slot="{ Component, route }">
+            <component :is="Component" :key="route.fullPath"/>
           </router-view>
         </el-main>
       </el-container>
@@ -28,20 +24,15 @@
 
 <script setup>
   import { useAppStore } from '@/store/app'
-  import { useTagsStore } from '@/store/tags'
-  import { ref, computed } from 'vue'
+  import { computed } from 'vue'
   import Tags from '@/layout/components/tags/index.vue'
   import GAside from '@/layout/components/aside.vue'
   import GHeader from '@/layout/components/header.vue'
 
   const appStore = useAppStore()
-  const tagStore = useTagsStore()
   const sideBarWidth = computed(() => appStore.setting.locale.sideBarWidth)
   const leftWidth = computed(() => appStore.setting.sideIsCollapse ? '64px' : 'var(--sideBarWidth)')
 
-  const cachedTags = ref([])
-
-  cachedTags.value = tagStore.cached
 </script>
 
 <style lang="scss" scoped>
@@ -65,6 +56,11 @@
 
 .app-container {
   min-height: 100vh;
+}
+
+.app-main {
+  background-color: var(--el-bg-color, #ffffff);
+  color: var(--el-text-color-primary, #303133);
 }
 </style>
 

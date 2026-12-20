@@ -24,6 +24,7 @@
           <div style="margin-top:12px; display:flex; gap:10px">
             <el-button style="flex:1" @click="router.push('/card')">卡密注册</el-button>
             <el-button style="flex:1" @click="router.push('/card')">卡密兑换</el-button>
+            <el-button style="flex:1" tag="a" href="https://card.118558.xyz" target="_blank" rel="noopener">卡密购买</el-button>
           </div>
         </el-form-item>
       </el-form>
