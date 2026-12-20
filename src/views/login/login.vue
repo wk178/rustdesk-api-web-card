@@ -21,7 +21,6 @@
         </el-form-item>
         <el-form-item>
           <el-button @click="login" type="primary" class="login-button">{{ T('Login') }}</el-button>
-          <el-button v-if="allowRegister" @click="register" class="login-button">{{ T('Register') }}</el-button>
           <div style="margin-top:12px; display:flex; gap:10px">
             <el-button style="flex:1" @click="router.push('/card')">卡密注册</el-button>
             <el-button style="flex:1" @click="router.push('/card')">卡密兑换</el-button>
@@ -129,7 +128,6 @@
     return providerImageMap[provider.toLowerCase()] || providerImageMap.default
   }
 
-  const allowRegister = ref(false)
   const disablePwd = ref(false)
   const loadLoginOptions = async () => {
     try {
@@ -141,7 +139,6 @@
         handleOIDCLogin(res.data.ops[0])
       }
       disablePwd.value = res.data.disable_pwd
-      allowRegister.value = res.data.register
       if (res.data.need_captcha) {
         loadCaptcha()
       }
@@ -167,9 +164,6 @@
     }
   })
 
-  const register = () => {
-    router.push('/register')
-  }
 </script>
 
 <style scoped lang="scss">

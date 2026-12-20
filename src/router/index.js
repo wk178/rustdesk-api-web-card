@@ -14,12 +14,6 @@ const constantRoutes = [
     component: () => import('@/views/card/index.vue'),
   },
   {
-    path: '/register',
-    name: 'Register',
-    meta: { title: 'Register' },
-    component: () => import('@/views/register/index.vue'),
-  },
-  {
     path: '/404',
     component: () => import('@/views/error-page/404.vue'),
     hidden: true,
