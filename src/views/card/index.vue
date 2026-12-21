@@ -2,8 +2,8 @@
   <div class="card-page">
     <el-card class="box">
       <el-tabs v-model="tab">
-        <el-tab-pane label="新用户注册" name="register">
-          <el-alert :title="registerNotice" type="info" :closable="false" class="notice" />
+        <el-tab-pane :label="tabs.register.name" name="register">
+          <el-alert :title="tabs.register.content" type="info" :closable="false" class="notice" />
           <el-form label-width="90px">
             <el-form-item label="卡号">
               <el-input v-model="form.code" placeholder="RD-XXXX-XXXX-XXXX-XXXX" @blur="checkCard" />
@@ -20,12 +20,12 @@
               <img v-if="captcha.b64" :src="captcha.b64" class="captcha" @click="loadCaptcha" />
             </el-form-item>
             <el-button type="primary" :loading="loading" @click="doRegister">注册</el-button>
-            <el-button @click="tab = 'query'">查询注册结果</el-button>
+            <el-button @click="tab = 'query'">{{ tabs.query.name }}</el-button>
           </el-form>
         </el-tab-pane>
 
-        <el-tab-pane label="老用户续期" name="redeem">
-          <el-alert :title="notice" type="warning" :closable="false" class="notice" />
+        <el-tab-pane :label="tabs.redeem.name" name="redeem">
+          <el-alert :title="tabs.redeem.content" type="warning" :closable="false" class="notice" />
           <el-form label-width="90px">
             <el-form-item label="卡号">
               <el-input v-model="form.code" placeholder="RD-XXXX-XXXX-XXXX-XXXX" @blur="checkCard" />
@@ -41,25 +41,16 @@
           </el-form>
         </el-tab-pane>
 
-        <el-tab-pane label="卡密购买" name="buy">
-          <div class="buy-text">
-            <p>购买卡密可扫描二维码，订单内容发短信至17313109651我会及时回复你卡密。</p>
-            <p>着急的用户到 <a href="https://card.118558.xyz" target="_blank" rel="noopener">https://card.118558.xyz</a> 购买，自动发卡。</p>
-            <p>1个月5元　3个月15元　6个月28元　1年50元　长期(无数量上限)：280元　扩容5台5元　扩容10台8元</p>
-            <p>另有服务端定制与自己开发的发卡收费系统部署服务，详情见最新公告。</p>
-          </div>
+        <el-tab-pane :label="tabs.buy.name" name="buy">
+          <div class="buy-text">{{ tabs.buy.content }}</div>
           <div class="qr-row">
             <img :src="wechatQr" alt="微信收款码" class="qr" />
             <img :src="alipayQr" alt="支付宝收款码" class="qr" />
           </div>
         </el-tab-pane>
 
-        <el-tab-pane label="最新公告" name="announcement">
-          <div class="announce">{{ announcement || '暂无公告' }}</div>
-        </el-tab-pane>
-
-        <el-tab-pane label="查询注册结果" name="query">
-          <el-alert type="info" :closable="false" class="notice" title="操作说明：注册时页面没显示结果、或不确定是否注册成功时，在这里填注册用的卡号、当时填的用户名和密码，点查询即可查回注册结果（到期时间、设备上限）。查不到说明还没注册成功，可回「新用户注册」重新注册。" />
+        <el-tab-pane :label="tabs.query.name" name="query">
+          <el-alert type="info" :closable="false" class="notice" :title="tabs.query.content" />
           <el-form label-width="90px">
             <el-form-item label="卡号"><el-input v-model="form.code" placeholder="注册时用的卡号" /></el-form-item>
             <el-form-item label="用户名"><el-input v-model="form.username" /></el-form-item>
@@ -71,6 +62,10 @@
             <el-button type="primary" :loading="loading" @click="doQuery">查询</el-button>
           </el-form>
         </el-tab-pane>
+        <el-tab-pane :label="tabs.announcement.name" name="announcement">
+          <div class="announce">{{ tabs.announcement.content || '暂无公告' }}</div>
+        </el-tab-pane>
+
       </el-tabs>
 
       <el-alert v-if="receipt" type="success" :closable="false" class="receipt">
@@ -91,9 +86,14 @@ import { cardNotice, cardCaptcha, cardCheck, cardRegister, cardRedeem, cardQuery
 
 const tab = ref('register')
 const loading = ref(false)
-const notice = ref('')
-const registerNotice = ref('')
-const announcement = ref('')
+// 标签页名称/内容管理员后台可改；初始值为定版默认，接口返回后覆盖
+const tabs = reactive({
+  register: { name: '新用户注册', content: '' },
+  redeem: { name: '老用户续期', content: '' },
+  buy: { name: '卡密购买', content: '' },
+  query: { name: '查询注册结果', content: '' },
+  announcement: { name: '最新公告', content: '' },
+})
 const face = ref(null)
 const receipt = ref(null)
 const usernameTip = ref('')
@@ -149,9 +149,9 @@ const doQuery = () => submit(cardQueryResult)
 onMounted(async () => {
   try {
     const res = await cardNotice()
-    notice.value = res.data.notice
-    registerNotice.value = res.data.register_notice
-    announcement.value = res.data.announcement || ''
+    for (const t of res.data.tabs || []) {
+      if (tabs[t.key]) { tabs[t.key].name = t.name; tabs[t.key].content = t.content }
+    }
   } catch (e) { /* ignore */ }
   loadCaptcha()
 })
@@ -167,6 +167,6 @@ onMounted(async () => {
 .back { margin-top:14px; text-align:right; }
 .qr-row { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; margin-top:12px; }
 .qr { width:260px; max-width:45%; border-radius:8px; }
-.buy-text p { margin:8px 0; line-height:1.7; }
+.buy-text { white-space:pre-line; line-height:1.7; margin:8px 0; }
 .announce { white-space:pre-line; line-height:1.8; }
 </style>

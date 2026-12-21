@@ -8,9 +8,17 @@
     </el-row>
 
     <el-card style="margin-top:12px">
-      <template #header>最新公告（前台「卡密兑换中心」展示）</template>
-      <el-input v-model="announcement" type="textarea" :rows="5" placeholder="填写公告内容，保存后前台立即显示" />
-      <el-button type="primary" style="margin-top:10px" @click="saveAnnounce">保存公告</el-button>
+      <template #header>标签页文案（前台「卡密兑换中心」五个标签页的名称与内容，保存后立即生效）</template>
+      <div class="hint">名称最多 20 字，内容最多 5000 字，纯文本、保留换行。名称或内容留空保存会自动恢复默认文案；最新公告内容留空则前台显示「暂无公告」。卡密购买页的微信/支付宝二维码图片不在此处修改。</div>
+      <div v-for="tab in tabs" :key="tab.key" class="tab-edit">
+        <div class="tab-edit-head">
+          <el-input v-model="tab.name" :maxlength="20" show-word-limit style="width:260px" :placeholder="tab.default_name" />
+          <el-button @click="restoreTab(tab)">恢复默认</el-button>
+        </div>
+        <el-input v-model="tab.content" type="textarea" :rows="6" :maxlength="5000" show-word-limit
+          :placeholder="tab.key === 'announcement' ? '填写公告内容，留空则前台显示「暂无公告」' : '留空保存自动恢复默认文案'" />
+      </div>
+      <el-button type="primary" :loading="tabsLoading" @click="saveTabs">保存全部标签页文案</el-button>
     </el-card>
 
     <el-card style="margin-top:12px">
@@ -105,7 +113,7 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { cardList, cardStats, cardGenerate, cardVoidBatch, cardDeleteVoid, getAnnouncement, saveAnnouncement } from '@/api/card'
+import { cardList, cardStats, cardGenerate, cardVoidBatch, cardDeleteVoid, getCardTabs, saveCardTabs } from '@/api/card'
 import { getToken } from '@/utils/auth'
 
 const stats = ref({})
@@ -166,16 +174,27 @@ async function deleteVoid () {
   await cardDeleteVoid({ ids: selected.value.map(r => r.id) })
   load()
 }
-const announcement = ref('')
-async function saveAnnounce () {
-  await saveAnnouncement({ announcement: announcement.value })
-  ElMessage.success('公告已保存')
+const tabs = ref([])
+const tabsLoading = ref(false)
+function restoreTab (tab) {
+  tab.name = tab.default_name
+  tab.content = tab.default_content
 }
-onMounted(async () => { load(); try { const r = await getAnnouncement(); announcement.value = r.data.announcement || '' } catch (e) {} })
+async function saveTabs () {
+  tabsLoading.value = true
+  try {
+    const res = await saveCardTabs({ tabs: tabs.value.map(t => ({ key: t.key, name: t.name, content: t.content })) })
+    tabs.value = res.data.tabs || tabs.value
+    ElMessage.success('标签页文案已保存，前台立即生效')
+  } finally { tabsLoading.value = false }
+}
+onMounted(async () => { load(); try { const r = await getCardTabs(); tabs.value = r.data.tabs || [] } catch (e) {} })
 </script>
 
 <style scoped>
 .num { font-size:24px; font-weight:600; margin-top:6px; }
 .toolbar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
 .hint { color:#909399; font-size:13px; margin-bottom:10px; }
+.tab-edit { margin-bottom:16px; }
+.tab-edit-head { display:flex; gap:8px; align-items:center; margin-bottom:8px; }
 </style>
