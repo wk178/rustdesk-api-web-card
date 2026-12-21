@@ -21,8 +21,8 @@
         </el-form-item>
         <el-form-item>
           <el-button @click="login" type="primary" class="login-button">{{ T('Login') }}</el-button>
-          <div style="margin-top:12px; display:flex; justify-content:center">
-            <el-button style="width:50%" @click="router.push('/card')">卡密兑换中心</el-button>
+          <div style="margin-top:12px; width:100%; display:flex; justify-content:center; align-items:center">
+            <el-button style="width:50%; margin:0 auto; display:flex; justify-content:center; align-items:center; text-align:center; font-size:18px; padding:14px 0" @click="router.push('/card')">卡密兑换中心</el-button>
           </div>
         </el-form-item>
       </el-form>
