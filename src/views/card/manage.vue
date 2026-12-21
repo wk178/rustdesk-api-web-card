@@ -8,6 +8,12 @@
     </el-row>
 
     <el-card style="margin-top:12px">
+      <template #header>最新公告（前台「卡密兑换中心」展示）</template>
+      <el-input v-model="announcement" type="textarea" :rows="5" placeholder="填写公告内容，保存后前台立即显示" />
+      <el-button type="primary" style="margin-top:10px" @click="saveAnnounce">保存公告</el-button>
+    </el-card>
+
+    <el-card style="margin-top:12px">
       <div class="toolbar">
         <el-input v-model="query.batch" placeholder="批次" style="width:150px" clearable />
         <el-input v-model="query.code" placeholder="卡号片段" style="width:150px" clearable />
@@ -75,7 +81,7 @@
         </el-form-item>
         <el-form-item label="生成数量"><el-input-number v-model="gen.count" :min="1" :max="1000" /></el-form-item>
         <el-form-item label="批次备注"><el-input v-model="gen.batch" placeholder="如：闲鱼12月（不填自动生成批次号）" /></el-form-item>
-        <el-form-item label="卡密有效期"><el-tag type="warning">30 天，过期作废</el-tag></el-form-item>
+        <el-form-item label="卡密有效期"><el-tag type="warning">180 天，过期作废</el-tag></el-form-item>
       </el-form>
       <div class="hint">生成后明文卡号只显示一次，请立即复制或导出保存；数据库只存哈希。</div>
       <template #footer>
@@ -99,7 +105,7 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { cardList, cardStats, cardGenerate, cardVoidBatch, cardDeleteVoid } from '@/api/card'
+import { cardList, cardStats, cardGenerate, cardVoidBatch, cardDeleteVoid, getAnnouncement, saveAnnouncement } from '@/api/card'
 import { getToken } from '@/utils/auth'
 
 const stats = ref({})
@@ -160,7 +166,12 @@ async function deleteVoid () {
   await cardDeleteVoid({ ids: selected.value.map(r => r.id) })
   load()
 }
-onMounted(load)
+const announcement = ref('')
+async function saveAnnounce () {
+  await saveAnnouncement({ announcement: announcement.value })
+  ElMessage.success('公告已保存')
+}
+onMounted(async () => { load(); try { const r = await getAnnouncement(); announcement.value = r.data.announcement || '' } catch (e) {} })
 </script>
 
 <style scoped>
