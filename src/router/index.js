@@ -85,6 +85,12 @@ export const asyncRoutes = [
         component: () => import('@/views/card/manage.vue'),
       },
       {
+        path: 'redeem-center',
+        name: 'RedeemCenter',
+        meta: { title: 'RedeemCenter', icon: 'Switch' },
+        component: () => import('@/views/card/tabs.vue'),
+      },
+      {
         path: 'group',
         name: 'UserGroup',
         meta: { title: 'GroupManage', icon: 'ChatRound' },
