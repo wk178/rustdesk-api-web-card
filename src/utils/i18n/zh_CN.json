@@ -560,6 +560,9 @@
   "CardManage": {
     "One": "卡密管理"
   },
+  "RedeemCenter": {
+    "One": "兑换中心"
+  },
   "CardRedeem": {
     "One": "卡密注册/兑换"
   },
