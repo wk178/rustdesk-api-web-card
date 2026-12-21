@@ -12,7 +12,7 @@
         <el-input v-model="query.batch" placeholder="批次" style="width:150px" clearable />
         <el-input v-model="query.code" placeholder="卡号片段" style="width:150px" clearable />
         <el-select v-model="query.type" placeholder="类型" style="width:120px" clearable>
-          <el-option label="时间卡" value="time" /><el-option label="扩容卡" value="device" />
+          <el-option label="时间卡" value="time" /><el-option label="扩容卡" value="device" /><el-option label="长期卡" value="permanent" />
         </el-select>
         <el-select v-model="query.status" placeholder="状态" style="width:120px" clearable>
           <el-option label="未使用" value="unused" /><el-option label="已使用" value="used" /><el-option label="已作废" value="void" />
@@ -29,7 +29,7 @@
         <el-table-column prop="code_masked" label="卡密" min-width="170" />
         <el-table-column prop="batch" label="批次" />
         <el-table-column label="类型/面额">
-          <template #default="{ row }">{{ row.type === 'time' ? `时间卡 ${row.days} 天` : `扩容卡 +${row.device_delta} 台` }}</template>
+          <template #default="{ row }">{{ row.type === 'time' ? `时间卡 ${row.days} 天` : row.type === 'permanent' ? '长期卡（不限时间/台数）' : `扩容卡 +${row.device_delta} 台` }}</template>
         </el-table-column>
         <el-table-column label="状态">
           <template #default="{ row }">
@@ -53,10 +53,12 @@
           <el-radio-group v-model="gen.type">
             <el-radio-button value="time">时间卡</el-radio-button>
             <el-radio-button value="device">扩容卡</el-radio-button>
+            <el-radio-button value="permanent">长期卡</el-radio-button>
           </el-radio-group>
         </el-form-item>
-        <el-form-item :label="gen.type === 'time' ? '面额（天数）' : '面额（台数）'">
-          <template v-if="gen.type === 'time'">
+        <el-form-item :label="gen.type === 'time' ? '面额（天数）' : gen.type === 'permanent' ? '面额' : '面额（台数）'">
+          <template v-if="gen.type === 'permanent'"><el-tag type="success">不限时间 + 不限台数</el-tag></template>
+          <template v-else-if="gen.type === 'time'">
             <el-radio-group v-model="gen.days">
               <el-radio-button :value="30">30 天</el-radio-button>
               <el-radio-button :value="90">90 天</el-radio-button>
