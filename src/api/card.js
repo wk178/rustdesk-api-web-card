@@ -41,8 +41,8 @@ export function bindings (params) {
 export function unbind (data) {
   return request({ url: '/card/unbind', method: 'post', data })
 }
-export function getAnnouncement () { return request({ url: '/card/announcement', method: 'get' }) }
-export function saveAnnouncement (data) { return request({ url: '/card/announcement', method: 'post', data }) }
+export function getCardTabs () { return request({ url: '/card/tabs', method: 'get' }) }
+export function saveCardTabs (data) { return request({ url: '/card/tabs', method: 'post', data }) }
 export function boundCounts () {
   return request({ url: '/card/bound-counts' })
 }
