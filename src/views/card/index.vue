@@ -7,7 +7,7 @@
           <el-form label-width="90px">
             <el-form-item label="卡号">
               <el-input v-model="form.code" placeholder="RD-XXXX-XXXX-XXXX-XXXX" @blur="checkCard" />
-              <div v-if="face" class="face">识别为：{{ face.label }} {{ face.type === 'time' ? face.days + ' 天' : '+' + face.device_delta + ' 台' }}，兑换截止 {{ fmt(face.expires_at) }}</div>
+              <div v-if="face" class="face">识别为：{{ face.label }} {{ face.type === 'time' ? face.days + ' 天' : face.type === 'permanent' ? '' : '+' + face.device_delta + ' 台' }}，兑换截止 {{ fmt(face.expires_at) }}</div>
             </el-form-item>
             <el-form-item label="用户名">
               <el-input v-model="form.username" placeholder="只能小写字母和数字，注册后不能改" @blur="checkUsername" />
@@ -29,7 +29,7 @@
           <el-form label-width="90px">
             <el-form-item label="卡号">
               <el-input v-model="form.code" placeholder="RD-XXXX-XXXX-XXXX-XXXX" @blur="checkCard" />
-              <div v-if="face" class="face">识别为：{{ face.label }} {{ face.type === 'time' ? face.days + ' 天' : '+' + face.device_delta + ' 台' }}，兑换截止 {{ fmt(face.expires_at) }}，确认无误后再兑换</div>
+              <div v-if="face" class="face">识别为：{{ face.label }} {{ face.type === 'time' ? face.days + ' 天' : face.type === 'permanent' ? '' : '+' + face.device_delta + ' 台' }}，兑换截止 {{ fmt(face.expires_at) }}，确认无误后再兑换</div>
             </el-form-item>
             <el-form-item label="用户名"><el-input v-model="form.username" placeholder="请输入账号用户名" /></el-form-item>
             <el-form-item label="账号密码"><el-input v-model="form.password" type="password" show-password /></el-form-item>
