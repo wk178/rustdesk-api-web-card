@@ -146,7 +146,10 @@
     a.href = URL.createObjectURL(blob); a.download = 'users.csv'; a.click()
   }
   const showBindings = async (row) => { const r = await bindings({ user_id: row.id }); bindList.value = r.data.list || []; bindVisible.value = true }
-  const doUnbind = async (row) => { await unbind({ id: row.id }); ElMessage.success('已解绑'); row.status = 'unbound'; loadBound() }
+  const doUnbind = async (row) => {
+    try { await ElMessageBox.confirm('解绑将删除该绑定记录和该用户地址簿中这台设备的条目，名额立即释放；设备需重新登录才能再次绑定。确定解绑？', '解绑确认', { type: 'warning' }) } catch { return }
+    await unbind({ id: row.id }); ElMessage.success('已解绑'); bindList.value = bindList.value.filter(r => r.id !== row.id); loadBound()
+  }
 
   watch(() => listQuery.page, getList)
   watch(() => listQuery.page_size, handlerQuery)

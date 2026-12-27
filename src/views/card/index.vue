@@ -43,14 +43,15 @@
 
         <el-tab-pane :label="tabs.buy.name" name="buy">
           <div class="buy-text">{{ tabs.buy.content }}</div>
-          <div v-for="group in payQrGroups" :key="group.channel" class="qr-group">
-            <div class="qr-group-title">{{ group.label }}</div>
-            <div class="qr-row">
-              <figure v-for="qr in group.items" :key="qr.id" class="qr-item">
-                <img :src="payQrSrc(qr)" :alt="qr.name" class="qr" />
-                <figcaption>{{ qr.name }}</figcaption>
-              </figure>
-            </div>
+          <div class="qr-grid">
+            <figure v-for="qr in payQrs" :key="qr.id" class="qr-item">
+              <div class="qr-channel">{{ channelLabel(qr.channel) }}</div>
+              <img :src="payQrSrc(qr)" :alt="qr.name" class="qr" @click="previewQr = qr" />
+              <figcaption>{{ qr.name }}</figcaption>
+            </figure>
+          </div>
+          <div v-if="previewQr" class="qr-preview" @click="previewQr = null">
+            <img :src="payQrSrc(previewQr)" :alt="previewQr.name" />
           </div>
         </el-tab-pane>
 
@@ -83,7 +84,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { cardNotice, cardCaptcha, cardCheck, cardRegister, cardRedeem, cardQueryResult, cardUsernameCheck, cardPayQrs } from '@/api/card'
 
@@ -98,12 +99,8 @@ const tabs = reactive({
   announcement: { name: '最新公告', content: '' },
 })
 const payQrs = ref([])
-const payQrGroups = computed(() => [
-  { channel: 'wechat', label: '微信' },
-  { channel: 'alipay', label: '支付宝' },
-  { channel: 'other', label: '其他' },
-].map(g => ({ ...g, items: payQrs.value.filter(q => q.channel === g.channel) }))
-  .filter(g => g.items.length))
+const channelLabel = c => ({ wechat: '微信', alipay: '支付宝', other: '其他' }[c] || c)
+const previewQr = ref(null)
 const payQrSrc = qr => window.location.origin + qr.image_url
 const face = ref(null)
 const receipt = ref(null)
@@ -180,12 +177,13 @@ onMounted(async () => {
 .captcha { height:36px; margin-left:10px; vertical-align:middle; cursor:pointer; }
 .receipt { margin-top:16px; white-space:pre-line; }
 .back { margin-top:14px; text-align:right; }
-.qr-group { margin-top:16px; }
-.qr-group-title { text-align:center; font-weight:600; }
-.qr-row { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; margin-top:12px; }
-.qr-item { margin:0; text-align:center; }
+.qr-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; }
+.qr-item { margin:0; text-align:center; min-width:0; }
+.qr-channel { font-weight:600; margin-bottom:8px; }
 .qr-item figcaption { margin-top:6px; color:#606266; font-size:13px; }
-.qr { width:260px; max-width:100%; border-radius:8px; }
+.qr { width:100%; max-width:280px; border-radius:8px; cursor:pointer; }
+.qr-preview { position:fixed; inset:0; background:rgba(0,0,0,.85); display:flex; align-items:center; justify-content:center; z-index:9999; cursor:pointer; }
+.qr-preview img { width:100vw; max-height:100vh; object-fit:contain; }
 .buy-text { white-space:pre-line; line-height:1.7; margin:8px 0; }
 .announce { white-space:pre-line; line-height:1.8; }
 </style>
