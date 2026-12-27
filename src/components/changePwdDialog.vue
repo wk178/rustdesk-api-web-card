@@ -110,6 +110,7 @@
       confirmButtonText: 'OK',
       callback: (action) => {
         userStore.logout()
+        window.location.hash = '#/login'
         window.location.reload()
       },
     })

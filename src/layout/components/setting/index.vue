@@ -68,6 +68,7 @@
 
   const logout = () => {
     userStore.logout()
+    window.location.hash = '#/login'
     window.location.reload()
   }
 

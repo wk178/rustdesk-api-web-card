@@ -89,7 +89,10 @@
     const res = await userStore.login(form).catch(e => e)
     if (!res.code) {
       ElMessage.success(T('LoginSuccess'))
-      router.push({ path: redirect || '/', replace: true })
+      // 换用户登录时 redirect 可能是上个用户（如管理员）的页面，
+      // 当前用户无此路由会落到 404；校验已注册才跳，否则回首页
+      const target = redirect && router.resolve(redirect).name ? redirect : '/'
+      router.push({ path: target, replace: true })
       return
     }
     if (res.code === 110) {
