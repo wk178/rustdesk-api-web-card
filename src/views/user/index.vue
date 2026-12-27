@@ -42,7 +42,8 @@
         </el-table-column>
         <el-table-column :label="T('Status')" align="center">
           <template #default="{row}">
-            <el-switch v-model="row.status"
+            <el-tag v-if="row.manually_disabled" type="danger">已禁用</el-tag>
+            <el-switch v-else v-model="row.status"
                        :active-value="ENABLE_STATUS"
                        :inactive-value="DISABLE_STATUS"
                        @change="changeStatus(row)"
@@ -66,6 +67,8 @@
             <el-button type="primary" @click="renewRow(row)">续费</el-button>
             <el-button @click="showBindings(row)">设备/解绑</el-button>
             <el-button type="warning" @click="changePass(row)">{{ T('ResetPassword') }}</el-button>
+            <el-button v-if="row.manually_disabled" type="success" @click="toggleDisabled(row, false)">启用</el-button>
+            <el-button v-else type="danger" plain :disabled="row.is_admin" @click="toggleDisabled(row, true)">禁用</el-button>
             <el-button type="danger" @click="remove(row)">{{ T('Delete') }}</el-button>
           </template>
         </el-table-column>
@@ -96,7 +99,7 @@
   import { useRepositories, useDel, useToEditOrAdd, useChangePwd } from '@/views/user/composables'
   import { T } from '@/utils/i18n'
   import { DISABLE_STATUS, ENABLE_STATUS } from '@/utils/common_options'
-  import { update } from '@/api/user'
+  import { update, setDisabled } from '@/api/user'
   import { ElMessageBox, ElMessage } from 'element-plus'
   import { onMounted, watch, ref } from 'vue'
   import { boundCounts, batchRenew, batchEnable, batchDisable, batchQuota, bindings, unbind } from '@/api/card'
@@ -167,6 +170,15 @@
     }
   }
 
+  const toggleDisabled = async (row, disabled) => {
+    const text = disabled
+      ? `禁用用户 ${row.username}？禁用后该用户不能登录，已登录将被踢下线，登录时提示违规限制。`
+      : `启用用户 ${row.username}？启用后可正常登录。`
+    try { await ElMessageBox.confirm(text, disabled ? '禁用确认' : '启用确认', { type: 'warning' }) } catch { return }
+    await setDisabled({ id: row.id, disabled })
+    ElMessage.success(disabled ? '已禁用' : '已启用')
+    getList(listQuery)
+  }
   const changeStatus = async (row) => {
     /*const confirm = await ElMessageBox.confirm(T('Confirm?', { param: T('Update') }), {
       confirmButtonText: T('Confirm'),

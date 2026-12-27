@@ -97,3 +97,11 @@ export function register (data) {
     data,
   })
 }
+
+export function setDisabled (data) {
+  return request({
+    url: '/user/setDisabled',
+    method: 'post',
+    data,
+  })
+}
