@@ -43,9 +43,14 @@
 
         <el-tab-pane :label="tabs.buy.name" name="buy">
           <div class="buy-text">{{ tabs.buy.content }}</div>
-          <div class="qr-row">
-            <img :src="wechatQr" alt="微信收款码" class="qr" />
-            <img :src="alipayQr" alt="支付宝收款码" class="qr" />
+          <div v-for="group in payQrGroups" :key="group.channel" class="qr-group">
+            <div class="qr-group-title">{{ group.label }}</div>
+            <div class="qr-row">
+              <figure v-for="qr in group.items" :key="qr.id" class="qr-item">
+                <img :src="payQrSrc(qr)" :alt="qr.name" class="qr" />
+                <figcaption>{{ qr.name }}</figcaption>
+              </figure>
+            </div>
           </div>
         </el-tab-pane>
 
@@ -78,11 +83,9 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import wechatQr from '@/assets/pay-wechat.png'
-import alipayQr from '@/assets/pay-alipay.png'
-import { cardNotice, cardCaptcha, cardCheck, cardRegister, cardRedeem, cardQueryResult, cardUsernameCheck } from '@/api/card'
+import { cardNotice, cardCaptcha, cardCheck, cardRegister, cardRedeem, cardQueryResult, cardUsernameCheck, cardPayQrs } from '@/api/card'
 
 const tab = ref('register')
 const loading = ref(false)
@@ -94,6 +97,14 @@ const tabs = reactive({
   query: { name: '查询注册结果', content: '' },
   announcement: { name: '最新公告', content: '' },
 })
+const payQrs = ref([])
+const payQrGroups = computed(() => [
+  { channel: 'wechat', label: '微信' },
+  { channel: 'alipay', label: '支付宝' },
+  { channel: 'other', label: '其他' },
+].map(g => ({ ...g, items: payQrs.value.filter(q => q.channel === g.channel) }))
+  .filter(g => g.items.length))
+const payQrSrc = qr => window.location.origin + qr.image_url
 const face = ref(null)
 const receipt = ref(null)
 const usernameTip = ref('')
@@ -153,6 +164,10 @@ onMounted(async () => {
       if (tabs[t.key]) { tabs[t.key].name = t.name; tabs[t.key].content = t.content }
     }
   } catch (e) { /* ignore */ }
+  try {
+    const res = await cardPayQrs()
+    payQrs.value = res.data.list || []
+  } catch (e) { /* 收款码取不到时不显示图片区、不报错 */ }
   loadCaptcha()
 })
 </script>
@@ -165,8 +180,12 @@ onMounted(async () => {
 .captcha { height:36px; margin-left:10px; vertical-align:middle; cursor:pointer; }
 .receipt { margin-top:16px; white-space:pre-line; }
 .back { margin-top:14px; text-align:right; }
+.qr-group { margin-top:16px; }
+.qr-group-title { text-align:center; font-weight:600; }
 .qr-row { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; margin-top:12px; }
-.qr { width:260px; max-width:45%; border-radius:8px; }
+.qr-item { margin:0; text-align:center; }
+.qr-item figcaption { margin-top:6px; color:#606266; font-size:13px; }
+.qr { width:260px; max-width:100%; border-radius:8px; }
 .buy-text { white-space:pre-line; line-height:1.7; margin:8px 0; }
 .announce { white-space:pre-line; line-height:1.8; }
 </style>

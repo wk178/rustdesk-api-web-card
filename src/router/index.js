@@ -91,6 +91,12 @@ export const asyncRoutes = [
         component: () => import('@/views/card/tabs.vue'),
       },
       {
+        path: 'pay-qr',
+        name: 'PayQrManage',
+        meta: { title: 'PayQrManage', icon: 'Picture' },
+        component: () => import('@/views/card/pay-qr.vue'),
+      },
+      {
         path: 'group',
         name: 'UserGroup',
         meta: { title: 'GroupManage', icon: 'ChatRound' },

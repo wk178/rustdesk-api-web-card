@@ -547,6 +547,9 @@
   "RedeemCenter": {
     "One": "Redeem Center"
   },
+  "PayQrManage": {
+    "One": "Payment QR Codes"
+  },
   "CardRedeem": {
     "One": "Card Register/Redeem"
   },

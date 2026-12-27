@@ -563,6 +563,9 @@
   "RedeemCenter": {
     "One": "兑换中心"
   },
+  "PayQrManage": {
+    "One": "收款码"
+  },
   "CardRedeem": {
     "One": "卡密注册/兑换"
   },

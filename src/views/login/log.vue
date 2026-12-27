@@ -23,9 +23,10 @@
       <el-table :data="listRes.list" v-loading="listRes.loading" border @selection-change="handleSelectionChange">
         <el-table-column type="selection" align="center" width="50"/>
         <el-table-column prop="id" label="ID" align="center" width="100"/>
-        <el-table-column :label="T('Owner')" align="center" width="120">
+        <el-table-column :label="T('Owner')" align="center" width="160">
           <template #default="{row}">
             <span v-if="row.user_id"> <el-tag>{{ allUsers?.find(u => u.id === row.user_id)?.username }}</el-tag> </span>
+            <el-tag v-if="row.is_deleted === 1" type="danger" style="margin-left:4px">用户已删</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="client" label="client" align="center" width="120"/>
