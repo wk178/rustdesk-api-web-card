@@ -201,6 +201,12 @@ export const asyncRoutes = [
         meta: { title: 'ServerCmd', icon: 'Tools' },
         component: () => import('@/views/rustdesk/control.vue'),
       },
+      {
+        path: 'reset',
+        name: 'SystemReset',
+        meta: { title: 'SystemReset', icon: 'Warning' },
+        component: () => import('@/views/system/reset.vue'),
+      },
     ],
   },
   {

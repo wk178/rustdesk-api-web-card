@@ -558,5 +558,29 @@
   },
   "AuditLog": {
     "One": "Audit Logs"
+  },
+  "SystemReset": {
+    "One": "Reset System"
+  },
+  "SystemResetWarning": {
+    "One": "Danger: resetting restores the system to its original state and cannot be undone (the database is backed up first)"
+  },
+  "SystemResetDesc": {
+    "One": "Deletes all users (only admin is kept, admin password unchanged), cards, devices, address books, tags, shares, OAuth, all logs and tokens, settings and payment QRs (seed images restored); groups are restored to default/share/card groups. The server key pair is not affected. Enter the admin password to confirm."
+  },
+  "SystemResetConfirm": {
+    "One": "Reset the system? All users except admin, plus cards, devices and logs, will be deleted and the system restored to its original state. The database will be backed up first."
+  },
+  "SystemResetDone": {
+    "One": "System has been reset. Please log in again."
+  },
+  "AdminPassword": {
+    "One": "Admin Password"
+  },
+  "AdminPasswordPlaceholder": {
+    "One": "Enter admin password to confirm"
+  },
+  "BackupFile": {
+    "One": "Backup file"
   }
 }
