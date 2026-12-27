@@ -77,7 +77,7 @@ export function useToEditOrAdd () {
     router.push('/license/tag/?user_id=' + row.id)
   }
   const toAddressBook = (row) => {
-    router.push('/license/addressBook/?user_id=' + row.id)
+    router.push('/device/addressBook/?user_id=' + row.id)
   }
   return {
     toAdd,
