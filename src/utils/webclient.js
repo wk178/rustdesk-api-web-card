@@ -12,7 +12,7 @@ const app = useAppStore()
 export const toWebClientLink = (row) => {
   //v2
   console.log(app.setting.rustdeskConfig)
-  window.open(`${app.setting.rustdeskConfig.api_server}/webclient2/#/${row.id}`)
+  window.open(`${app.setting.rustdeskConfig.api_server}/webclient2/#/?id=${row.id}`)
 }
 
 export async function getPeerSlat (id) {
